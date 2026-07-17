@@ -1,0 +1,159 @@
+# Portuguese translations for EMC-EMI Analyzer.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the EMC-EMI Analyzer
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: EMC-EMI Analyzer VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-07-17 16:34+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: pt\n"
+"Language-Team: pt <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: emc_gui.py:48
+msgid "Nome"
+msgstr "Nome"
+
+#: emc_gui.py:49
+msgid "Largura (mm)"
+msgstr "Largura (mm)"
+
+#: emc_gui.py:50
+msgid "Comprimento (mm)"
+msgstr "Comprimento (mm)"
+
+#: emc_gui.py:51
+msgid "Altura sobre GND (mm)"
+msgstr "Altura sobre GND (mm)"
+
+#: emc_gui.py:52
+msgid "Posicao Y (mm)"
+msgstr "Posicao Y (mm)"
+
+#: emc_gui.py:104
+#, python-brace-format
+msgid ""
+"FastHenry2 nao encontrado (procurado: {candidates}).\n"
+"\n"
+"Instala-o e adiciona-o ao PATH, ou configura o caminho do executavel nas "
+"Definicoes."
+msgstr ""
+"FastHenry2 nao encontrado (procurado: {candidates}).\n"
+"\n"
+"Instala-o e adiciona-o ao PATH, ou configura o caminho do executavel nas "
+"Definicoes."
+
+#: emc_gui.py:110
+#, python-brace-format
+msgid ""
+"O FastHenry2 nao respondeu dentro do tempo limite ({timeout:g}s). "
+"Verifica se a geometria introduzida e valida."
+msgstr ""
+"O FastHenry2 nao respondeu dentro do tempo limite ({timeout:g}s). "
+"Verifica se a geometria introduzida e valida."
+
+#: emc_gui.py:115
+#, python-brace-format
+msgid ""
+"O FastHenry2 terminou com um erro (codigo {code}):\n"
+"\n"
+"{stderr}"
+msgstr ""
+"O FastHenry2 terminou com um erro (codigo {code}):\n"
+"\n"
+"{stderr}"
+
+#: emc_gui.py:117
+#, python-brace-format
+msgid ""
+"Erro inesperado ao correr o FastHenry2:\n"
+"\n"
+"{error}"
+msgstr ""
+"Erro inesperado ao correr o FastHenry2:\n"
+"\n"
+"{error}"
+
+#: emc_gui.py:126
+msgid "EMC/EMI Analyzer"
+msgstr "EMC/EMI Analyzer"
+
+#: emc_gui.py:141
+msgid ""
+"Introduz a geometria dos condutores a analisar (indutancia propria e "
+"mutua / acoplamento indutivo via FastHenry2)."
+msgstr ""
+"Introduz a geometria dos condutores a analisar (indutancia propria e "
+"mutua / acoplamento indutivo via FastHenry2)."
+
+#: emc_gui.py:153
+msgid "Resultados (indutancia mutua / acoplamento):"
+msgstr "Resultados (indutancia mutua / acoplamento):"
+
+#: emc_gui.py:189
+msgid "Adicionar condutor"
+msgstr "Adicionar condutor"
+
+#: emc_gui.py:190
+msgid "Remover ultimo"
+msgstr "Remover ultimo"
+
+#: emc_gui.py:199
+msgid "Frequencia de analise (Hz):"
+msgstr "Frequencia de analise (Hz):"
+
+#: emc_gui.py:206
+msgid "Calcular"
+msgstr "Calcular"
+
+#: emc_gui.py:215
+msgid "Par de condutores"
+msgstr "Par de condutores"
+
+#: emc_gui.py:216
+msgid "Indutancia mutua (nH)"
+msgstr "Indutancia mutua (nH)"
+
+#: emc_gui.py:217
+msgid "Coeficiente de acoplamento k"
+msgstr "Coeficiente de acoplamento k"
+
+#: emc_gui.py:261
+#, python-brace-format
+msgid "Geometria invalida: {error}"
+msgstr "Geometria invalida: {error}"
+
+#: emc_gui.py:262 emc_gui.py:270
+msgid "Erro de introducao"
+msgstr "Erro de introducao"
+
+#: emc_gui.py:269
+msgid "Sao precisos pelo menos 2 condutores para calcular acoplamento."
+msgstr "Sao precisos pelo menos 2 condutores para calcular acoplamento."
+
+#: emc_gui.py:276
+msgid "A calcular..."
+msgstr "A calcular..."
+
+#: emc_gui.py:289
+msgid "Falhou."
+msgstr "Falhou."
+
+#: emc_gui.py:290
+msgid "Erro no FastHenry2"
+msgstr "Erro no FastHenry2"
+
+#: emc_gui.py:294
+msgid "Concluido."
+msgstr "Concluido."
+

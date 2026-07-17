@@ -1,0 +1,145 @@
+# German translations for EMC-EMI Analyzer.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the EMC-EMI Analyzer
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: EMC-EMI Analyzer VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-07-17 16:34+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de\n"
+"Language-Team: de <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: emc_gui.py:48
+msgid "Nome"
+msgstr ""
+
+#: emc_gui.py:49
+msgid "Largura (mm)"
+msgstr ""
+
+#: emc_gui.py:50
+msgid "Comprimento (mm)"
+msgstr ""
+
+#: emc_gui.py:51
+msgid "Altura sobre GND (mm)"
+msgstr ""
+
+#: emc_gui.py:52
+msgid "Posicao Y (mm)"
+msgstr ""
+
+#: emc_gui.py:104
+#, python-brace-format
+msgid ""
+"FastHenry2 nao encontrado (procurado: {candidates}).\n"
+"\n"
+"Instala-o e adiciona-o ao PATH, ou configura o caminho do executavel nas "
+"Definicoes."
+msgstr ""
+
+#: emc_gui.py:110
+#, python-brace-format
+msgid ""
+"O FastHenry2 nao respondeu dentro do tempo limite ({timeout:g}s). "
+"Verifica se a geometria introduzida e valida."
+msgstr ""
+
+#: emc_gui.py:115
+#, python-brace-format
+msgid ""
+"O FastHenry2 terminou com um erro (codigo {code}):\n"
+"\n"
+"{stderr}"
+msgstr ""
+
+#: emc_gui.py:117
+#, python-brace-format
+msgid ""
+"Erro inesperado ao correr o FastHenry2:\n"
+"\n"
+"{error}"
+msgstr ""
+
+#: emc_gui.py:126
+msgid "EMC/EMI Analyzer"
+msgstr ""
+
+#: emc_gui.py:141
+msgid ""
+"Introduz a geometria dos condutores a analisar (indutancia propria e "
+"mutua / acoplamento indutivo via FastHenry2)."
+msgstr ""
+
+#: emc_gui.py:153
+msgid "Resultados (indutancia mutua / acoplamento):"
+msgstr ""
+
+#: emc_gui.py:189
+msgid "Adicionar condutor"
+msgstr ""
+
+#: emc_gui.py:190
+msgid "Remover ultimo"
+msgstr ""
+
+#: emc_gui.py:199
+msgid "Frequencia de analise (Hz):"
+msgstr ""
+
+#: emc_gui.py:206
+msgid "Calcular"
+msgstr ""
+
+#: emc_gui.py:215
+msgid "Par de condutores"
+msgstr ""
+
+#: emc_gui.py:216
+msgid "Indutancia mutua (nH)"
+msgstr ""
+
+#: emc_gui.py:217
+msgid "Coeficiente de acoplamento k"
+msgstr ""
+
+#: emc_gui.py:261
+#, python-brace-format
+msgid "Geometria invalida: {error}"
+msgstr ""
+
+#: emc_gui.py:262 emc_gui.py:270
+msgid "Erro de introducao"
+msgstr ""
+
+#: emc_gui.py:269
+msgid "Sao precisos pelo menos 2 condutores para calcular acoplamento."
+msgstr ""
+
+#: emc_gui.py:276
+msgid "A calcular..."
+msgstr ""
+
+#: emc_gui.py:289
+msgid "Falhou."
+msgstr ""
+
+#: emc_gui.py:290
+msgid "Erro no FastHenry2"
+msgstr ""
+
+#: emc_gui.py:294
+msgid "Concluido."
+msgstr ""
+

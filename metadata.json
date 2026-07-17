@@ -1,0 +1,44 @@
+{
+    "$schema": "https://go.kicad.org/pcm/schemas/v1",
+    "name": "EMC/EMI Analyzer",
+    "description": "Analise indutancia/capacitancia parasita e acoplamento (crosstalk) entre condutores de PCB via FastHenry2/FastCap2",
+    "description_full": "Plugin KiCad para analise EMC/EMI/integridade de sinal: gera geometria de condutores a partir de dados introduzidos manualmente (largura, comprimento, espacamento, altura sobre o plano de massa), corre o FastHenry2 (indutancia propria e mutua) e o FastCap2/FasterCap (capacitancia propria e mutua) como processos externos, e mostra o acoplamento indutivo/capacitivo resultante numa tabela de resultados. Nao inclui nenhum solver de campo eletromagnetico escrito de raiz - usa apenas ferramentas externas MIT/BSD estabelecidas (ver RESEARCH.md).",
+    "identifier": "com.github.idalgizio-gomes.kicad-emc-emi",
+    "type": "plugin",
+    "author": {
+        "name": "Idalgízio Gomes",
+        "contact": {
+            "github": "https://github.com/idalgizio-gomes"
+        }
+    },
+    "maintainer": {
+        "name": "Idalgízio Gomes",
+        "contact": {
+            "github": "https://github.com/idalgizio-gomes"
+        }
+    },
+    "license": "MIT",
+    "resources": {
+        "homepage": "https://github.com/idalgizio-gomes/EMC-EMI_Kicad"
+    },
+    "tags": [
+        "emc",
+        "emi",
+        "signal-integrity",
+        "crosstalk",
+        "inductance",
+        "capacitance",
+        "fasthenry",
+        "fastcap"
+    ],
+    "keep_on_update": [
+        "^/plugins/com_github_idalgizio-gomes_kicad-emc-emi/config\\.ini$"
+    ],
+    "versions": [
+        {
+            "version": "2026.00.00",
+            "status": "stable",
+            "kicad_version": "8.0.4"
+        }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "com.github.idalgizio-gomes.kicad-emc-emi",
+  "name": "EMC/EMI Analyzer",
+  "description": "Acoplamento indutivo/capacitivo entre condutores via FastHenry2/FastCap2",
+  "runtime": {
+    "type": "python",
+    "version": "3"
+  },
+  "actions": [
+    {
+      "identifier": "emc-emi-action",
+      "name": "EMC/EMI Analyzer",
+      "description": "Analise de indutancia e capacitancia mutua entre condutores (crosstalk)",
+      "show-button": true,
+      "scopes": [
+        "pcb"
+      ],
+      "entrypoint": "emc_emi_action.py",
+      "icons-light": [
+        "icon.png"
+      ],
+      "icons-dark": [
+        "icon.png"
+      ]
+    }
+  ]
+}

@@ -100,10 +100,12 @@
 4. **IPC API incompleta no KiCad 9/10** — план de arquitetura tem de assumir que alguma extração de dados (stackup, camadas dielétricas detalhadas) pode exigir parsing direto do `.kicad_pcb`, não só a IPC API.
 5. **Unidades em nanómetros na IPC API** — erro fácil e silencioso se esquecido na conversão.
 
-## 6. Próximos passos sugeridos (não implementados ainda — só investigação)
+## 6. Próximos passos sugeridos
 
-1. Ler o código-fonte do `Steffen-W/KiCad-Parasitics` (mesmo autor do LibForge) como referência de arquitetura de plugin + padrão de invocação de `ngspice`.
-2. Prototipar a cadeia FastHenry2 → matriz Z → scikit-rf, isolada, fora do KiCad, com uma geometria de teste simples, antes de integrar com dados reais da PCB.
-3. Decidir se a extração de geometria da placa usa a IPC API (`kicad-python`/`kipy`) ou parsing direto do `.kicad_pcb` (mais robusto a limitações da API, mas menos "oficial") — provavelmente os dois, como o KiCad-Parasitics já faz.
-4. Desenhar a camada de regras/heurísticas (via stitching, desacoplamento, planos de massa) inspirada na arquitetura modular do EMC Auditor (checkers + TOML de configuração), separada da camada de solvers numéricos.
-5. Confirmar a licença exata dos binários FastCap2 antes de os empacotar com o plugin.
+1. ✅ **Implementado** — primeira fatia vertical do plugin (`com.github.idalgizio-gomes.kicad-emc-emi`, MIT, ver `plugins/`): geometria de condutores introduzida manualmente (largura, comprimento, altura sobre GND), `plugins/solvers/process_runner.py` (subprocess genérico com exceções tipadas `SolverNotFoundError`/`SolverExecutionError`/`SolverTimeoutError`, nunca finge sucesso se o binário não existir), `plugins/solvers/fasthenry_wrapper.py` (gera `.inp`, corre o FastHenry2, faz parsing do `Zc.mat` em indutância própria/mútua e coeficiente de acoplamento — a feature de crosstalk indutivo), `plugins/solvers/fastcap_wrapper.py` (gera geometria `.qui`/`.lst`, corre FastCap2/FasterCap, faz parsing da matriz de capacitância — crosstalk capacitivo), e `plugins/emc_gui.py` (diálogo wx com grelha editável de condutores, botão "Calcular" em thread de fundo via `wx.CallAfter`, tabela de resultados). i18n (pt como língua-fonte) e tema claro/escuro/sistema seguem a convenção do LibForge. Testes em `tests/` cobrem geração de `.inp`/`.qui`, parsing de saída e os caminhos de erro do `process_runner` com fixtures sintéticas — nenhum requer os binários reais instalados.
+2. Ler o código-fonte do `Steffen-W/KiCad-Parasitics` (mesmo autor do LibForge) como referência de arquitetura de plugin + padrão de invocação de `ngspice`.
+3. Integrar `scikit-rf` como camada de pós-processamento (S-parâmetros, Touchstone) sobre os resultados já produzidos pelo FastHenry2/FastCap2.
+4. Decidir se a extração de geometria da placa usa a IPC API (`kicad-python`/`kipy`) ou parsing direto do `.kicad_pcb` (mais robusto a limitações da API, mas menos "oficial") — provavelmente os dois, como o KiCad-Parasitics já faz — para substituir a introdução manual de geometria da v1 por seleção real de trilhos/nets na placa aberta.
+5. Desenhar a camada de regras/heurísticas (via stitching, desacoplamento, planos de massa) inspirada na arquitetura modular do EMC Auditor (checkers + TOML de configuração), separada da camada de solvers numéricos.
+6. Confirmar a licença exata dos binários FastCap2 antes de os empacotar com o plugin (o wrapper atual já procura tanto `fastcap`/`fastcap2` como `FasterCap` no PATH, sem embutir nenhum binário).
+7. Simulação de ringing/reflexões no domínio do tempo via `ngspice`, alimentado pelos modelos SPICE que o `MakeLCircuit` do FastHenry2 pode gerar a partir do `Zc.mat`.
