@@ -160,7 +160,7 @@ def test_coupling_result_unknown_frequency_raises() -> None:
 
 
 def test_run_fasthenry_writes_inp_and_parses_output_without_real_binary(tmp_path, monkeypatch) -> None:
-    def _fake_run_solver(candidates, args, *, cwd, timeout, configured_path=None):
+    def _fake_run_solver(candidates, args, *, cwd, timeout, configured_path=None, bundled_dir=None):
         # simula o FastHenry2 real: consome o .inp (ja escrito por
         # run_fasthenry antes desta chamada) e produz Zc.mat em cwd.
         inp_path = Path(args[0])
@@ -177,7 +177,7 @@ def test_run_fasthenry_writes_inp_and_parses_output_without_real_binary(tmp_path
 
 
 def test_run_fasthenry_raises_if_solver_never_produced_zc_mat(tmp_path, monkeypatch) -> None:
-    def _fake_run_solver(candidates, args, *, cwd, timeout, configured_path=None):
+    def _fake_run_solver(candidates, args, *, cwd, timeout, configured_path=None, bundled_dir=None):
         return ProcessResult(executable="fake-fasthenry2", returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr("solvers.fasthenry_wrapper.run_solver", _fake_run_solver)

@@ -118,7 +118,7 @@ def test_parse_capacitance_matrix_reads_unit_from_header_nanofarads() -> None:
 
 
 def test_run_fastcap_writes_geometry_and_parses_stdout_without_real_binary(tmp_path, monkeypatch) -> None:
-    def _fake_run_solver(candidates, args, *, cwd, timeout, configured_path=None):
+    def _fake_run_solver(candidates, args, *, cwd, timeout, configured_path=None, bundled_dir=None):
         list_path = Path(args[0])
         assert list_path.is_file()
         assert (Path(cwd) / "cond_0.qui").is_file()

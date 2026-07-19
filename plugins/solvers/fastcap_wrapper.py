@@ -28,6 +28,12 @@ from .process_runner import ProcessResult, run_solver
 
 FASTCAP_CANDIDATES = ["fastcap", "fastcap2", "FastCap2", "FasterCap", "fastercap"]
 
+# Ver nota identica em fasthenry_wrapper.py: preferir sempre o binario de
+# consola incluido com o plugin ao invés de um que esteja no PATH, porque o
+# instalador GUI oficial da FastFieldSolvers para Windows nao aceita
+# argumentos de linha de comandos desde 2004 (precisa de Automation/COM).
+BUNDLED_SOLVERS_DIR = Path(__file__).resolve().parent / "bin"
+
 
 @dataclass
 class PlateConductor:
@@ -198,6 +204,7 @@ def run_fastcap(
         cwd=work_dir,
         timeout=timeout,
         configured_path=configured_path,
+        bundled_dir=BUNDLED_SOLVERS_DIR,
     )
 
     return parse_capacitance_matrix(result.stdout, [c.name for c in conductors])

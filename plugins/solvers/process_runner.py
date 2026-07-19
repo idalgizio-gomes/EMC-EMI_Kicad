@@ -65,17 +65,38 @@ class ProcessResult:
     stderr: str
 
 
-def find_executable(candidates: list[str], configured_path: str | None = None) -> str:
+def find_executable(
+    candidates: list[str],
+    configured_path: str | None = None,
+    bundled_dir: str | Path | None = None,
+) -> str:
     """Resolve o caminho real para um dos `candidates` (nomes de executavel
-    alternativos para a mesma ferramenta, ex. ["FastCap2", "FasterCap"]),
-    preferindo um `configured_path` explicito se apontar para um ficheiro
-    existente. Levanta SolverNotFoundError em vez de devolver None
-    silenciosamente — os chamadores nunca podem prosseguir como se um
-    solver tivesse sido encontrado quando nao foi."""
+    alternativos para a mesma ferramenta, ex. ["FastCap2", "FasterCap"]).
+
+    Ordem de resolucao: `configured_path` explicito > binario incluido em
+    `bundled_dir` > PATH do sistema. O binario incluido tem prioridade sobre
+    o PATH deliberadamente: os instaladores oficiais Windows do FastHenry2/
+    FastCap2 (FastFieldSolvers) sao GUI-only desde 2004 e nao aceitam
+    argumentos de linha de comandos (precisam de Automation/COM) - se um
+    utilizador tiver essa pasta no PATH por engano, preferir o binario de
+    consola incluido evita ficar bloqueado indefinidamente a espera de uma
+    janela GUI que nunca aparece (ver process_runner.py timeout).
+
+    Levanta SolverNotFoundError em vez de devolver None silenciosamente —
+    os chamadores nunca podem prosseguir como se um solver tivesse sido
+    encontrado quando nao foi."""
     if configured_path:
         configured = Path(configured_path)
         if configured.is_file():
             return str(configured)
+
+    if bundled_dir:
+        bundled = Path(bundled_dir)
+        for name in candidates:
+            for suffix in ("", ".exe"):
+                candidate_path = bundled / f"{name}{suffix}"
+                if candidate_path.is_file():
+                    return str(candidate_path)
 
     for name in candidates:
         found = shutil.which(name)
@@ -92,12 +113,13 @@ def run_solver(
     cwd: str | Path | None = None,
     timeout: float = 120.0,
     configured_path: str | None = None,
+    bundled_dir: str | Path | None = None,
 ) -> ProcessResult:
     """Corre um dos `candidates` com `args`, capturando stdout/stderr.
     Nunca deixa escapar uma excecao nua do subprocess — sempre uma das
     SolverError tipadas acima, para que o codigo da GUI possa decidir a
     mensagem por tipo de erro em vez de fazer parsing de texto livre."""
-    executable = find_executable(candidates, configured_path)
+    executable = find_executable(candidates, configured_path, bundled_dir)
 
     try:
         completed = subprocess.run(

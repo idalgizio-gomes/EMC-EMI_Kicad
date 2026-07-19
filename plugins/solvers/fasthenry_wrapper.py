@@ -28,6 +28,13 @@ from .process_runner import ProcessResult, run_solver
 
 FASTHENRY_CANDIDATES = ["fasthenry2", "fasthenry", "FastHenry2", "FastHenry"]
 
+# Binario de consola incluido com o plugin (compilado a partir do codigo-fonte
+# MIT oficial, ver README/SUPPORT_AUTOMATION.md) - o instalador GUI oficial da
+# FastFieldSolvers para Windows nao aceita argumentos de linha de comandos
+# desde 2004, por isso nao pode ser usado por este wrapper mesmo que esteja
+# no PATH do utilizador (ver process_runner.find_executable()).
+BUNDLED_SOLVERS_DIR = Path(__file__).resolve().parent / "bin"
+
 # Condutividade do cobre em S/m (unidades SI) — usada como omissao para
 # .default sigma= no .inp, independentemente da unidade de comprimento
 # escolhida por .units (FastHenry interpreta sigma sempre em 1/(ohm*m)).
@@ -207,6 +214,7 @@ def run_fasthenry(
         cwd=work_dir,
         timeout=timeout,
         configured_path=configured_path,
+        bundled_dir=BUNDLED_SOLVERS_DIR,
     )
 
     zc_path = work_dir / "Zc.mat"

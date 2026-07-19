@@ -32,6 +32,47 @@ def test_find_executable_ignores_configured_path_if_missing(tmp_path) -> None:
         find_executable(["also-not-on-path"], configured_path=str(missing))
 
 
+def test_find_executable_finds_bundled_binary_before_path(tmp_path, monkeypatch) -> None:
+    bundled_dir = tmp_path / "bin"
+    bundled_dir.mkdir()
+    bundled_exe = bundled_dir / "fasthenry.exe"
+    bundled_exe.write_text("fake bundled console binary")
+
+    # simula um "fasthenry" diferente (a build GUI oficial, incompativel)
+    # no PATH do sistema - o bundled tem de ganhar mesmo assim.
+    monkeypatch.setattr(
+        "solvers.process_runner.shutil.which",
+        lambda name: r"C:\Users\fake\Tools\FastFieldSolvers\FastHenry2\FastHenry2.exe",
+    )
+
+    resolved = find_executable(["fasthenry"], bundled_dir=bundled_dir)
+    assert resolved == str(bundled_exe)
+
+
+def test_find_executable_falls_back_to_path_when_not_bundled(tmp_path, monkeypatch) -> None:
+    empty_bundled_dir = tmp_path / "bin"
+    empty_bundled_dir.mkdir()
+    monkeypatch.setattr(
+        "solvers.process_runner.shutil.which", lambda name: r"C:\fake\on_path.exe"
+    )
+
+    resolved = find_executable(["fasthenry"], bundled_dir=empty_bundled_dir)
+    assert resolved == r"C:\fake\on_path.exe"
+
+
+def test_find_executable_configured_path_wins_over_bundled(tmp_path) -> None:
+    bundled_dir = tmp_path / "bin"
+    bundled_dir.mkdir()
+    (bundled_dir / "fasthenry.exe").write_text("bundled")
+    explicit = tmp_path / "explicit.exe"
+    explicit.write_text("explicit override")
+
+    resolved = find_executable(
+        ["fasthenry"], configured_path=str(explicit), bundled_dir=bundled_dir
+    )
+    assert resolved == str(explicit)
+
+
 def test_run_solver_raises_not_found_for_missing_executable() -> None:
     with pytest.raises(SolverNotFoundError):
         run_solver(["definitely-not-a-real-executable-xyz123"], [])
