@@ -9,7 +9,11 @@ do plugin).
 
 Formato de geometria: sintaxe "quickif" do FastCap2 (ficheiro de lista
 `.lst` referenciando um ficheiro `.qui` por condutor, cada um com um unico
-painel quadrilateral `Q <id> x1 y1 z1 ... x4 y4 z4`).
+painel quadrilateral `Q <id> x1 y1 z1 ... x4 y4 z4`). O proprio ficheiro
+`.lst` usa uma sintaxe distinta da do `.qui` — cada condutor e uma linha
+`C <ficheiro> <permitividade> <tx> <ty> <tz>` — verificada contra o codigo
+fonte original (src/input.c) e contra uma execucao real do binario de
+consola compilado a partir do branch `master` do repositorio MIT.
 Formato de saida: verificado contra um exemplo real publicado - bloco
 "CAPACITANCE MATRIX, <unidade>" impresso no stdout do FastCap2 (a unidade
 faz parte do proprio cabecalho e varia por versao/flags: nanofarads,
@@ -89,10 +93,21 @@ def generate_panel_file(conductor: PlateConductor) -> str:
 
 
 def generate_list_file(conductors: list[PlateConductor]) -> str:
-    """Ficheiro de lista `.lst` que referencia um `.qui` por condutor."""
-    lines = ["0 EMC/EMI Analyzer - FastCap2 problem file"]
+    """Ficheiro de lista `.lst` que referencia um `.qui` por condutor.
+
+    Sintaxe verificada contra o codigo fonte original do FastCap2
+    (read_list_file() em src/input.c, testado com o binario de consola
+    real compilado a partir do branch `master` do repositorio MIT): uma
+    linha de condutor e `C <ficheiro> <permitividade relativa exterior>
+    <tx> <ty> <tz>` — NAO `Q <ficheiro>` (o prefixo `Q` so e valido dentro
+    do proprio ficheiro .qui, para uma linha de painel; usado aqui como
+    prefixo do .lst produzia sempre o erro `bad line format` do binario).
+    Linhas de comentario tem de comecar por `%`, `*` ou `#`; um `0` inicial
+    (o prefixo de comentario valido dentro de um .qui) NAO e reconhecido
+    aqui e tambem produzia esse mesmo erro."""
+    lines = ["* EMC/EMI Analyzer - FastCap2 problem file"]
     for idx in range(len(conductors)):
-        lines.append(f"Q {_panel_file_name(idx)}")
+        lines.append(f"C {_panel_file_name(idx)} 1.0 0 0 0")
     lines.append("")
     return "\n".join(lines)
 
@@ -198,9 +213,17 @@ def run_fastcap(
     list_path = work_dir / "problem.lst"
     list_path.write_text(generate_list_file(conductors), encoding="utf-8")
 
+    # A lista de superficies e passada com a flag `-l`, colada ao caminho
+    # no MESMO argumento (`-l<ficheiro>`, sem espaco) - confirmado no
+    # parser de linha de comandos original (input.c, parse_command_line():
+    # `argv[i][1] == 'l'` -> `*surf_list_file = &(argv[i][2])`) e no texto
+    # de "Usage" impresso pelo proprio binario. Um argumento posicional
+    # sem esta flag e interpretado como um ficheiro de painel unico (nao
+    # como lista), o que faz o FastCap2 tentar ler o .lst como se fosse
+    # geometria quickif e falhar.
     result: ProcessResult = run_solver(
         FASTCAP_CANDIDATES,
-        [str(list_path)],
+        [f"-l{list_path}"],
         cwd=work_dir,
         timeout=timeout,
         configured_path=configured_path,

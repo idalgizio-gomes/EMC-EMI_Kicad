@@ -64,9 +64,12 @@ def test_generate_panel_file_has_quickif_quad_line() -> None:
 
 
 def test_generate_list_file_references_one_qui_per_conductor() -> None:
+    # Sintaxe real do .lst (verificada em src/input.c, read_list_file(), e
+    # contra o binario de consola real): linha de condutor `C`, nao `Q`
+    # (esse prefixo so e valido dentro do proprio .qui).
     text = generate_list_file(_two_plates())
-    assert "Q cond_0.qui" in text
-    assert "Q cond_1.qui" in text
+    assert "C cond_0.qui" in text
+    assert "C cond_1.qui" in text
 
 
 # -- parse_capacitance_matrix() -------------------------------------------------
@@ -119,7 +122,10 @@ def test_parse_capacitance_matrix_reads_unit_from_header_nanofarads() -> None:
 
 def test_run_fastcap_writes_geometry_and_parses_stdout_without_real_binary(tmp_path, monkeypatch) -> None:
     def _fake_run_solver(candidates, args, *, cwd, timeout, configured_path=None, bundled_dir=None):
-        list_path = Path(args[0])
+        # args[0] e "-l<caminho>" (flag colada ao caminho, sem espaco) -
+        # ver nota em run_fastcap() sobre a sintaxe real do binario.
+        assert args[0].startswith("-l")
+        list_path = Path(args[0][len("-l"):])
         assert list_path.is_file()
         assert (Path(cwd) / "cond_0.qui").is_file()
         assert (Path(cwd) / "cond_1.qui").is_file()
