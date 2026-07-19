@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EMC-EMI Analyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-07-17 16:34+0100\n"
+"POT-Creation-Date: 2026-07-19 20:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -20,27 +20,66 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: emc_gui.py:48
+#: board_extraction.py:145
+msgid ""
+"pcbnew indisponivel - a importacao de trilhas da placa so funciona dentro"
+" do KiCad, com uma placa aberta."
+msgstr ""
+
+#: board_extraction.py:159
+msgid "Nenhuma placa KiCad esta atualmente aberta."
+msgstr ""
+
+#: board_extraction.py:250
+msgid "Nenhuma trilha selecionada na placa."
+msgstr ""
+
+#: emc_gui.py:66
 msgid "Nome"
 msgstr ""
 
-#: emc_gui.py:49
+#: emc_gui.py:67
 msgid "Largura (mm)"
 msgstr ""
 
-#: emc_gui.py:50
+#: emc_gui.py:68
 msgid "Comprimento (mm)"
 msgstr ""
 
-#: emc_gui.py:51
+#: emc_gui.py:69
 msgid "Altura sobre GND (mm)"
 msgstr ""
 
-#: emc_gui.py:52
+#: emc_gui.py:70
 msgid "Posicao Y (mm)"
 msgstr ""
 
-#: emc_gui.py:104
+#: emc_gui.py:139
+msgid "Selecionar trilhas da placa"
+msgstr ""
+
+#: emc_gui.py:147
+msgid "Escolhe as trilhas a importar para a grelha:"
+msgstr ""
+
+#: emc_gui.py:154
+#, python-brace-format
+msgid "{net} - {layer} - {width:.3f} mm"
+msgstr ""
+
+#: emc_gui.py:155
+msgid "(sem net)"
+msgstr ""
+
+#: emc_gui.py:165
+msgid "Selecionar todos"
+msgstr ""
+
+#: emc_gui.py:166
+msgid "Desmarcar todos"
+msgstr ""
+
+#: emc_gui.py:198
 #, python-brace-format
 msgid ""
 "FastHenry2 nao encontrado (procurado: {candidates}).\n"
@@ -49,14 +88,14 @@ msgid ""
 "Definicoes."
 msgstr ""
 
-#: emc_gui.py:110
+#: emc_gui.py:204
 #, python-brace-format
 msgid ""
 "O FastHenry2 nao respondeu dentro do tempo limite ({timeout:g}s). "
 "Verifica se a geometria introduzida e valida."
 msgstr ""
 
-#: emc_gui.py:115
+#: emc_gui.py:209
 #, python-brace-format
 msgid ""
 "O FastHenry2 terminou com um erro (codigo {code}):\n"
@@ -64,7 +103,7 @@ msgid ""
 "{stderr}"
 msgstr ""
 
-#: emc_gui.py:117
+#: emc_gui.py:211
 #, python-brace-format
 msgid ""
 "Erro inesperado ao correr o FastHenry2:\n"
@@ -72,74 +111,82 @@ msgid ""
 "{error}"
 msgstr ""
 
-#: emc_gui.py:126
+#: emc_gui.py:220
 msgid "EMC/EMI Analyzer"
 msgstr ""
 
-#: emc_gui.py:141
+#: emc_gui.py:235
 msgid ""
 "Introduz a geometria dos condutores a analisar (indutancia propria e "
 "mutua / acoplamento indutivo via FastHenry2)."
 msgstr ""
 
-#: emc_gui.py:153
+#: emc_gui.py:247
 msgid "Resultados (indutancia mutua / acoplamento):"
 msgstr ""
 
-#: emc_gui.py:189
+#: emc_gui.py:283
 msgid "Adicionar condutor"
 msgstr ""
 
-#: emc_gui.py:190
+#: emc_gui.py:284
 msgid "Remover ultimo"
 msgstr ""
 
-#: emc_gui.py:199
+#: emc_gui.py:285 emc_gui.py:338 emc_gui.py:345 emc_gui.py:361
+msgid "Importar da placa"
+msgstr ""
+
+#: emc_gui.py:296
 msgid "Frequencia de analise (Hz):"
 msgstr ""
 
-#: emc_gui.py:206
+#: emc_gui.py:303
 msgid "Calcular"
 msgstr ""
 
-#: emc_gui.py:215
+#: emc_gui.py:312
 msgid "Par de condutores"
 msgstr ""
 
-#: emc_gui.py:216
+#: emc_gui.py:313
 msgid "Indutancia mutua (nH)"
 msgstr ""
 
-#: emc_gui.py:217
+#: emc_gui.py:314
 msgid "Coeficiente de acoplamento k"
 msgstr ""
 
-#: emc_gui.py:261
+#: emc_gui.py:344
+msgid "Nao existem trilhas de cobre nesta placa."
+msgstr ""
+
+#: emc_gui.py:412
 #, python-brace-format
 msgid "Geometria invalida: {error}"
 msgstr ""
 
-#: emc_gui.py:262 emc_gui.py:270
+#: emc_gui.py:413 emc_gui.py:421
 msgid "Erro de introducao"
 msgstr ""
 
-#: emc_gui.py:269
+#: emc_gui.py:420
 msgid "Sao precisos pelo menos 2 condutores para calcular acoplamento."
 msgstr ""
 
-#: emc_gui.py:276
+#: emc_gui.py:427
 msgid "A calcular..."
 msgstr ""
 
-#: emc_gui.py:289
+#: emc_gui.py:440
 msgid "Falhou."
 msgstr ""
 
-#: emc_gui.py:290
+#: emc_gui.py:441
 msgid "Erro no FastHenry2"
 msgstr ""
 
-#: emc_gui.py:294
+#: emc_gui.py:445
 msgid "Concluido."
 msgstr ""
 

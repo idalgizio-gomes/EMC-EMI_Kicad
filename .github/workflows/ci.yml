@@ -34,6 +34,7 @@ jobs:
       - name: Lint (pyflakes) — this plugin's own modules only
         run: |
           python -m pyflakes plugins/__init__.py plugins/emc_emi_action.py plugins/emc_gui.py `
+            plugins/board_extraction.py `
             plugins/i18n/__init__.py plugins/theme/__init__.py `
             plugins/solvers/process_runner.py plugins/solvers/fasthenry_wrapper.py `
             plugins/solvers/fastcap_wrapper.py `

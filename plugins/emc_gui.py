@@ -2,11 +2,14 @@
 Dialogo principal do EMC/EMI Analyzer (wx.Dialog escrito a mao, seguindo o
 estilo do LibForge — libforge_gui.py — em vez de gerado por wxFormBuilder).
 
-v1: geometria de condutores introduzida manualmente numa grelha editavel
-(largura, comprimento, altura sobre o plano de massa, posicao Y) em vez de
-extraida ao vivo da placa via pcbnew/kicad-python — extracao de geometria
-real da PCB fica marcada como funcionalidade de seguimento (ver
-RESEARCH.md, "Proximos passos"), nao bloqueia este primeiro slice.
+v1 introduzia geometria de condutores SO manualmente numa grelha editavel
+(largura, comprimento, altura sobre o plano de massa, posicao Y). Esta
+versao acrescenta importacao de geometria REAL a partir da placa aberta no
+KiCad (botao "Importar da placa", ver board_extraction.py) sem remover a
+introducao manual - continua a ser a opcao de recurso/override para
+geometria hipotetica que nao existe na placa. As linhas importadas usam as
+MESMAS colunas da grelha, por isso o resto do pipeline (frequencia,
+"Calcular", FastHenry2, resultados) nao muda nada.
 
 AnalysisThread copia o padrao PluginThread do LibForge (impart_action.py):
 o calculo do FastHenry2 corre numa thread de fundo, nunca no thread da GUI,
@@ -24,11 +27,19 @@ import wx
 import wx.grid
 
 try:
+    from . import board_extraction
+    from .board_extraction import DEFAULT_COPPER_THICKNESS_MM, ImportedConductorRow, TrackRecord
     from .i18n import _
     from .solvers.fasthenry_wrapper import Conductor, CouplingResult, run_fasthenry
     from .solvers.process_runner import SolverExecutionError, SolverNotFoundError, SolverTimeoutError
     from .theme import ThemeManager, ThemeMode
 except ImportError:
+    import board_extraction  # type: ignore[import-not-found,no-redef]
+    from board_extraction import (  # type: ignore[import-not-found,no-redef]
+        DEFAULT_COPPER_THICKNESS_MM,
+        ImportedConductorRow,
+        TrackRecord,
+    )
     from i18n import _  # type: ignore[import-not-found,no-redef]
     from solvers.fasthenry_wrapper import (  # type: ignore[import-not-found,no-redef]
         Conductor,
@@ -43,12 +54,12 @@ except ImportError:
     from theme import ThemeMode  # type: ignore[import-not-found,no-redef]
     from theme import ThemeManager  # type: ignore[import-not-found,no-redef]
 
-# Espessura de cobre standard (1 oz/ft^2), em mm — v1 nao expoe esta
-# grandeza como campo editavel na grelha (ver COL_HEIGHT: e a altura do
-# condutor sobre o plano de massa, um parametro fisico distinto da
-# espessura de cobre, e os dois nao podem ser confundidos/derivados um do
-# outro).
-DEFAULT_COPPER_THICKNESS_MM = 0.035
+# NOTA: DEFAULT_COPPER_THICKNESS_MM (espessura de cobre, 1 oz/ft^2) vive em
+# board_extraction.py agora - fonte de verdade unica, reutilizada tanto por
+# _read_conductors() aqui como pela importacao de placa. Continua a ser uma
+# grandeza fisica DISTINTA da coluna COL_HEIGHT da grelha (altura do
+# condutor sobre o plano de massa) - nunca confundir/derivar uma da outra
+# (bug historico ja corrigido nesta sessao).
 
 COL_NAME, COL_WIDTH, COL_LENGTH, COL_HEIGHT, COL_Y = range(5)
 _GRID_COLUMNS = [
@@ -99,6 +110,82 @@ class AnalysisThread(Thread):
             wx.CallAfter(self.on_done, None, exc)
             return
         wx.CallAfter(self.on_done, result, None)
+
+
+class TrackPickerDialog(wx.Dialog):
+    """Lista as trilhas de cobre da placa atualmente aberta (net, camada,
+    largura) para o utilizador escolher quais importar.
+
+    Escolha de design: consulta o estado da placa NO MOMENTO em que este
+    dialogo abre (nao exige pre-selecao no editor de PCB antes de invocar o
+    plugin) - mais robusto ao fluxo real de uso de um dialogo modal (o
+    utilizador pode abrir o EMC/EMI Analyzer, decidir so depois "afinal
+    quero importar da placa", e nessa altura a selecao no editor pode ja
+    ter mudado). Trilhas ja selecionadas no editor de PCB aparecem
+    pre-marcadas na lista, para quem preferir esse fluxo classico
+    (selecionar no canvas, depois correr o plugin) continuar a funcionar
+    sem cliques extra.
+
+    Botoes "Selecionar todos"/"Desmarcar todos" seguem a recomendacao desta
+    sessao para checklists longas (skill kicad-plugin-dev, Passo 8) - nao
+    assumir que o utilizador vai marcar trilha a trilha numa placa com
+    dezenas delas."""
+
+    def __init__(self, parent: wx.Window | None, records: list[TrackRecord]) -> None:
+        wx.Dialog.__init__(
+            self,
+            parent,
+            id=wx.ID_ANY,
+            title=_("Selecionar trilhas da placa"),
+            size=wx.Size(560, 440),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
+        self._records = records
+
+        root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(
+            wx.StaticText(self, label=_("Escolhe as trilhas a importar para a grelha:")),
+            0,
+            wx.ALL,
+            8,
+        )
+
+        labels = [
+            _("{net} - {layer} - {width:.3f} mm").format(
+                net=r.net_name or _("(sem net)"), layer=r.layer_name, width=r.width_mm
+            )
+            for r in records
+        ]
+        self.checklist = wx.CheckListBox(self, wx.ID_ANY, choices=labels)
+        for i, r in enumerate(records):
+            self.checklist.Check(i, r.selected)
+        root.Add(self.checklist, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+
+        select_row = wx.BoxSizer(wx.HORIZONTAL)
+        select_all_btn = wx.Button(self, wx.ID_ANY, _("Selecionar todos"))
+        select_none_btn = wx.Button(self, wx.ID_ANY, _("Desmarcar todos"))
+        select_all_btn.Bind(wx.EVT_BUTTON, lambda _evt: self._set_all_checked(True))
+        select_none_btn.Bind(wx.EVT_BUTTON, lambda _evt: self._set_all_checked(False))
+        select_row.Add(select_all_btn, 0, wx.RIGHT, 6)
+        select_row.Add(select_none_btn, 0)
+        root.Add(select_row, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+
+        button_sizer = wx.StdDialogButtonSizer()
+        ok_btn = wx.Button(self, wx.ID_OK)
+        cancel_btn = wx.Button(self, wx.ID_CANCEL)
+        button_sizer.AddButton(ok_btn)
+        button_sizer.AddButton(cancel_btn)
+        button_sizer.Realize()
+        root.Add(button_sizer, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
+
+        self.SetSizerAndFit(root)
+
+    def _set_all_checked(self, checked: bool) -> None:
+        for i in range(self.checklist.GetCount()):
+            self.checklist.Check(i, checked)
+
+    def selected_records(self) -> list[TrackRecord]:
+        return [r for i, r in enumerate(self._records) if self.checklist.IsChecked(i)]
 
 
 def _solver_error_message(exc: Exception) -> str:
@@ -195,10 +282,13 @@ class EMCEMIGUI(wx.Dialog):
         row = wx.BoxSizer(wx.HORIZONTAL)
         add_btn = wx.Button(self, wx.ID_ANY, _("Adicionar condutor"))
         remove_btn = wx.Button(self, wx.ID_ANY, _("Remover ultimo"))
+        import_btn = wx.Button(self, wx.ID_ANY, _("Importar da placa"))
         add_btn.Bind(wx.EVT_BUTTON, self._on_add_row)
         remove_btn.Bind(wx.EVT_BUTTON, self._on_remove_row)
+        import_btn.Bind(wx.EVT_BUTTON, self._on_import_from_board)
         row.Add(add_btn, 0, wx.RIGHT, 6)
-        row.Add(remove_btn, 0)
+        row.Add(remove_btn, 0, wx.RIGHT, 6)
+        row.Add(import_btn, 0)
         return row
 
     def _build_frequency_row(self) -> wx.BoxSizer:
@@ -234,6 +324,60 @@ class EMCEMIGUI(wx.Dialog):
         rows = self.input_grid.GetNumberRows()
         if rows > 2:
             self.input_grid.DeleteRows(rows - 1, 1)
+
+    def _on_import_from_board(self, _event: wx.CommandEvent) -> None:
+        """Handler do botao "Importar da placa": le trilhas reais da placa
+        aberta no KiCad (board_extraction.py), deixa o utilizador escolher
+        quais num picker, e acrescenta-as (nunca substitui) as linhas
+        existentes na grelha. Lida de forma honesta com o caso de correr
+        fora do KiCad / sem placa aberta / sem trilhas de cobre - nunca
+        finge sucesso (mesmo principio ja seguido em _solver_error_message)."""
+        try:
+            board = board_extraction.get_current_board()
+            records = board_extraction.list_tracks(board)
+        except board_extraction.BoardExtractionError as exc:
+            wx.MessageBox(str(exc), _("Importar da placa"), wx.OK | wx.ICON_WARNING)
+            return
+
+        if not records:
+            wx.MessageBox(
+                _("Nao existem trilhas de cobre nesta placa."),
+                _("Importar da placa"),
+                wx.OK | wx.ICON_INFORMATION,
+            )
+            return
+
+        picker = TrackPickerDialog(self, records)
+        try:
+            if picker.ShowModal() != wx.ID_OK:
+                return
+            chosen = picker.selected_records()
+        finally:
+            picker.Destroy()
+
+        try:
+            rows = board_extraction.records_to_rows(chosen)
+        except board_extraction.NoTracksSelectedError as exc:
+            wx.MessageBox(str(exc), _("Importar da placa"), wx.OK | wx.ICON_WARNING)
+            return
+
+        self._append_imported_rows(rows)
+
+    def _append_imported_rows(self, rows: list[ImportedConductorRow]) -> None:
+        """Acrescenta linhas importadas as existentes na grelha (nunca as
+        substitui - as linhas manuais continuam editaveis/apagaveis como
+        antes, ver docstring do ficheiro)."""
+        grid = self.input_grid
+        start_row = grid.GetNumberRows()
+        grid.AppendRows(len(rows))
+        for offset, row in enumerate(rows):
+            r = start_row + offset
+            grid.SetCellValue(r, COL_NAME, row.name)
+            grid.SetCellValue(r, COL_WIDTH, f"{row.width_mm:.4f}")
+            grid.SetCellValue(r, COL_LENGTH, f"{row.length_mm:.4f}")
+            grid.SetCellValue(r, COL_HEIGHT, f"{row.height_mm:.4f}")
+            grid.SetCellValue(r, COL_Y, f"{row.y_mm:.4f}")
+        grid.AutoSizeColumns()
 
     def _read_conductors(self) -> list[Conductor]:
         conductors: list[Conductor] = []
