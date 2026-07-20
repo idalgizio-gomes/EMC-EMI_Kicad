@@ -278,7 +278,11 @@ class EMCEMIGUI(wx.Dialog):
             title=_("EMC/EMI Analyzer"),
             pos=wx.DefaultPosition,
             size=wx.Size(720, 560),
-            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.BORDER_DEFAULT,
+            style=wx.DEFAULT_DIALOG_STYLE
+            | wx.RESIZE_BORDER
+            | wx.BORDER_DEFAULT
+            | wx.MAXIMIZE_BOX
+            | wx.MINIMIZE_BOX,
         )
         self.SetSizeHints(wx.Size(560, 420), wx.DefaultSize)
         self.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW))
