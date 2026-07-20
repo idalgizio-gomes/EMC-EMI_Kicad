@@ -24,6 +24,7 @@ from threading import Thread
 from typing import Callable
 
 import wx
+import wx.adv
 import wx.grid
 
 try:
@@ -32,7 +33,7 @@ try:
     from .i18n import _
     from .solvers.fasthenry_wrapper import Conductor, CouplingResult, run_fasthenry
     from .solvers.process_runner import SolverExecutionError, SolverNotFoundError, SolverTimeoutError
-    from .theme import ThemeManager, ThemeMode
+    from .theme import ThemeManager, ThemeMode, apply_dark_titlebar, apply_theme
 except ImportError:
     import board_extraction  # type: ignore[import-not-found,no-redef]
     from board_extraction import (  # type: ignore[import-not-found,no-redef]
@@ -53,6 +54,7 @@ except ImportError:
     )
     from theme import ThemeMode  # type: ignore[import-not-found,no-redef]
     from theme import ThemeManager  # type: ignore[import-not-found,no-redef]
+    from theme import apply_dark_titlebar, apply_theme  # type: ignore[import-not-found,no-redef]
 
 # NOTA: DEFAULT_COPPER_THICKNESS_MM (espessura de cobre, 1 oz/ft^2) vive em
 # board_extraction.py agora - fonte de verdade unica, reutilizada tanto por
@@ -211,6 +213,62 @@ def _solver_error_message(exc: Exception) -> str:
     return _("Erro inesperado ao correr o FastHenry2:\n\n{error}").format(error=str(exc))
 
 
+_SUPPORT_REPO_URL = "https://github.com/idalgizio-gomes/EMC-EMI_Kicad"
+_SUPPORT_AUTHOR = "Idalgízio Gomes"
+
+
+class AboutDialog(wx.Dialog):
+    """"Sobre / Suporte" — credita o autor e liga ao repositorio GitHub
+    para questoes/bugs/sugestoes."""
+
+    def __init__(self, parent: wx.Window | None, palette=None, dark: bool = False) -> None:
+        super().__init__(
+            parent,
+            title=_("Sobre / Suporte"),
+            size=(420, 260),
+            style=wx.DEFAULT_DIALOG_STYLE,
+        )
+
+        outer = wx.BoxSizer(wx.VERTICAL)
+
+        title_text = wx.StaticText(self, label="EMC/EMI Analyzer")
+        font = title_text.GetFont()
+        font.MakeBold()
+        font.SetPointSize(font.GetPointSize() + 2)
+        title_text.SetFont(font)
+        outer.Add(title_text, 0, wx.ALL, 12)
+
+        author_text = wx.StaticText(
+            self, label=_("Criado e mantido por {author}.").format(author=_SUPPORT_AUTHOR)
+        )
+        outer.Add(author_text, 0, wx.LEFT | wx.RIGHT, 12)
+
+        support_text = wx.StaticText(
+            self,
+            label=_(
+                "Para questoes, sugestoes ou reportar problemas, usa o "
+                "repositorio no GitHub:"
+            ),
+        )
+        support_text.Wrap(380)
+        outer.Add(support_text, 0, wx.ALL, 12)
+
+        link = wx.adv.HyperlinkCtrl(self, wx.ID_ANY, _SUPPORT_REPO_URL, _SUPPORT_REPO_URL)
+        outer.Add(link, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+
+        close_btn = wx.Button(self, wx.ID_OK, label=_("Fechar"))
+        outer.Add(close_btn, 0, wx.ALIGN_RIGHT | wx.ALL, 12)
+
+        self.SetSizer(outer)
+
+        # Secondary windows don't inherit the main dialog's theme
+        # automatically (see the i18n/theming skill notes) - applied
+        # explicitly here using whatever palette the caller is currently on.
+        if palette is not None:
+            apply_theme(self, palette)
+            apply_dark_titlebar(self, dark)
+
+
 class EMCEMIGUI(wx.Dialog):
     def __init__(self, parent: wx.Window | None) -> None:
         wx.Dialog.__init__(
@@ -248,11 +306,18 @@ class EMCEMIGUI(wx.Dialog):
         root.Add(results_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(self._build_results_list(), 1, wx.EXPAND | wx.ALL, 8)
 
+        bottom_row = wx.BoxSizer(wx.HORIZONTAL)
+        about_btn = wx.Button(self, wx.ID_ANY, _("Sobre / Suporte"))
+        about_btn.Bind(wx.EVT_BUTTON, self._on_show_about)
+        bottom_row.Add(about_btn, 0, wx.ALIGN_CENTER_VERTICAL)
+        bottom_row.AddStretchSpacer(1)
+
         close_sizer = wx.StdDialogButtonSizer()
         close_btn = wx.Button(self, wx.ID_CLOSE)
         close_sizer.AddButton(close_btn)
         close_sizer.Realize()
-        root.Add(close_sizer, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
+        bottom_row.Add(close_sizer, 0)
+        root.Add(bottom_row, 0, wx.EXPAND | wx.ALL, 8)
 
         close_btn.Bind(wx.EVT_BUTTON, lambda _evt: self.EndModal(wx.ID_CLOSE))
         accel = wx.AcceleratorTable([(wx.ACCEL_NORMAL, wx.WXK_ESCAPE, wx.ID_CLOSE)])
@@ -316,6 +381,13 @@ class EMCEMIGUI(wx.Dialog):
         return results
 
     # -- handlers -----------------------------------------------------------
+
+    def _on_show_about(self, _event: wx.CommandEvent) -> None:
+        palette = self.theme_manager.current_palette()
+        dark = self.theme_manager.is_dark_effective()
+        dlg = AboutDialog(self, palette=palette, dark=dark)
+        dlg.ShowModal()
+        dlg.Destroy()
 
     def _on_add_row(self, _event: wx.CommandEvent) -> None:
         self.input_grid.AppendRows(1)
